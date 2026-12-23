@@ -1,15 +1,18 @@
 
 import os
-import random
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="theme-color" content="#07151f">
-<title>圣诞快乐 🎄</title>
+<title>Merry Christmas 🎄</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
 * {
@@ -22,200 +25,102 @@ body {
     width: 100%;
     min-height: 100vh;
     overflow: hidden;
-    background: radial-gradient(
-        ellipse at 50% 40%,
-        #174238 0%,
-        #0b2530 45%,
-        #06121e 100%
-    );
+    background:
+        radial-gradient(ellipse at 50% 35%, #254b42 0%, transparent 48%),
+        linear-gradient(180deg, #102c32 0%, #091c29 60%, #06121e 100%);
     color: white;
-    font-family: "Microsoft YaHei", sans-serif;
+    font-family: "Noto Serif SC", serif;
     text-align: center;
 }
 
 h1 {
-    padding-top: 35px;
-    font-size: clamp(28px, 8vw, 46px);
-    color: #ffe6a0;
-    letter-spacing: 5px;
-    text-shadow: 0 0 15px gold, 0 0 30px orange;
-    animation: titleGlow 2s infinite alternate;
+    padding-top: 28px;
+    font-family: "Great Vibes", cursive;
+    font-size: clamp(48px, 11vw, 76px);
+    font-weight: normal;
+    color: #f6dfaa;
+    letter-spacing: 3px;
+    text-shadow: 0 2px 12px rgba(255, 211, 126, .2);
+    animation: titleGlow 3s infinite alternate;
 }
 
 .subtitle {
-    margin-top: 12px;
-    color: #d8e8dc;
+    margin-top: 0;
+    color: #e7dfc9;
     font-size: 14px;
-    letter-spacing: 4px;
+    letter-spacing: 5px;
 }
 
 @keyframes titleGlow {
+    from { opacity: .85; }
+    to { opacity: 1; }
+}
+
+/* 圣诞树舞台 */
+.scene {
+    position: relative;
+    height: min(69vh, 590px);
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.tree-svg {
+    position: relative;
+    width: min(88vw, 430px);
+    height: auto;
+    max-height: 570px;
+    overflow: visible;
+    animation: treeAppear 2s ease-out both;
+}
+
+@keyframes treeAppear {
     from {
-        opacity: .8;
+        opacity: 0;
+        transform: translateY(18px) scale(.94);
     }
     to {
         opacity: 1;
-        text-shadow: 0 0 25px gold, 0 0 45px orange;
+        transform: translateY(0) scale(1);
     }
-}
-
-/* 圣诞树区域 */
-.scene {
-    position: relative;
-    height: min(67vh, 540px);
-    min-height: 380px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.tree {
-    position: relative;
-    width: 300px;
-    height: 410px;
-    transform: scale(.9);
-}
-
-.layer {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: var(--w) solid transparent;
-    border-right: var(--w) solid transparent;
-    border-bottom: var(--h) solid var(--color);
-    filter: drop-shadow(0 0 7px #16834d);
-}
-
-.l1 {
-    top: 20px;
-    --w: 48px;
-    --h: 105px;
-    --color: #18834c;
-}
-
-.l2 {
-    top: 78px;
-    --w: 83px;
-    --h: 135px;
-    --color: #126c41;
-}
-
-.l3 {
-    top: 145px;
-    --w: 118px;
-    --h: 150px;
-    --color: #105b39;
-}
-
-.l4 {
-    top: 220px;
-    --w: 151px;
-    --h: 155px;
-    --color: #0b4932;
 }
 
 /* 树顶星星 */
-.star {
-    position: absolute;
-    top: -32px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #ffe66b;
-    font-size: 55px;
-    z-index: 10;
-    animation: starGlow 1.3s infinite alternate;
+.top-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: starTwinkle 2s ease-in-out infinite alternate;
 }
 
-@keyframes starGlow {
-    from {
-        filter: drop-shadow(0 0 5px gold);
-        transform: translateX(-50%) scale(.9);
-    }
-    to {
-        filter: drop-shadow(0 0 25px yellow);
-        transform: translateX(-50%) scale(1.1);
-    }
-}
-
-/* 树干 */
-.trunk {
-    position: absolute;
-    top: 365px;
-    left: 132px;
-    width: 36px;
-    height: 45px;
-    background: linear-gradient(90deg, #63351e, #a56a3e, #63351e);
-    border-radius: 4px;
+@keyframes starTwinkle {
+    from { opacity: .85; }
+    to { opacity: 1; }
 }
 
 /* 彩灯 */
-.light {
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    z-index: 5;
-    box-shadow: 0 0 13px currentColor;
-    animation: blink 1s infinite alternate;
+.bulb {
+    animation: bulbBlink 1.8s ease-in-out infinite alternate;
 }
 
-@keyframes blink {
-    from {
-        opacity: .3;
-        transform: scale(.7);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1.4);
-    }
+.bulb:nth-of-type(2n) {
+    animation-delay: .6s;
 }
 
-/* 圣诞礼物 */
-.gift {
-    position: absolute;
-    bottom: -5px;
-    width: 48px;
-    height: 43px;
-    border: 2px solid #ffe29a;
-    border-radius: 3px;
-    background: #c82e43;
-    z-index: 8;
+.bulb:nth-of-type(3n) {
+    animation-delay: 1.1s;
 }
 
-.gift::before {
-    content: "";
-    position: absolute;
-    left: 18px;
-    top: 0;
-    width: 7px;
-    height: 100%;
-    background: #ffd66d;
-}
-
-.g1 {
-    left: 15px;
-}
-
-.g2 {
-    right: 15px;
-    background: #27835d;
-    transform: scale(1.15);
-}
-
-.g3 {
-    left: 125px;
-    bottom: -15px;
-    background: #d69c32;
-    transform: scale(.8);
+@keyframes bulbBlink {
+    from { opacity: .55; }
+    to { opacity: 1; }
 }
 
 /* 飘雪 */
 .snow {
     position: fixed;
     top: -25px;
-    color: white;
+    color: #fff;
     pointer-events: none;
     z-index: 20;
     animation: snowfall linear infinite;
@@ -227,115 +132,65 @@ h1 {
     }
 }
 
-/* 从顶部飘落的祝福文字 */
+/* 飘落祝福文字 */
 .falling-wish {
     position: fixed;
-    top: -50px;
+    top: -70px;
     left: 0;
     z-index: 30;
     pointer-events: none;
     white-space: nowrap;
-    font-weight: bold;
-    text-shadow: 0 0 8px currentColor, 0 0 16px currentColor;
+    font-family: "Great Vibes", "Noto Serif SC", cursive, serif;
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-shadow: none;
     animation: wishFall linear forwards;
 }
 
 @keyframes wishFall {
     0% {
-        transform: translate3d(0, 0, 0) rotate(-8deg);
+        transform: translate3d(0, 0, 0) rotate(-5deg);
         opacity: 0;
     }
-    10% {
-        opacity: 1;
-    }
+    10% { opacity: 1; }
     50% {
-        transform: translate3d(35px, 50vh, 0) rotate(4deg);
+        transform: translate3d(30px, 50vh, 0) rotate(3deg);
     }
-    90% {
-        opacity: 1;
-    }
+    90% { opacity: 1; }
     100% {
-        transform: translate3d(-20px, 110vh, 0) rotate(8deg);
+        transform: translate3d(-15px, 110vh, 0) rotate(5deg);
         opacity: 0;
     }
 }
 
-/* 中间祝福 */
-.message {
-    position: absolute;
-    bottom: 12%;
-    left: 0;
-    width: 100%;
-    padding: 0 15px;
-    color: #ffe8a4;
-    font-size: 17px;
-    letter-spacing: 2px;
-    text-shadow: 0 0 12px gold;
-    z-index: 25;
-}
-
-/* 按钮 */
-button {
-    position: absolute;
-    bottom: 4%;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 13px 28px;
-    border: 1px solid #ffe6a0;
-    border-radius: 30px;
-    background: rgba(255,255,255,.1);
-    color: #ffe6a0;
-    font-size: 15px;
-    white-space: nowrap;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    -webkit-tap-highlight-color: transparent;
-    z-index: 40;
-}
-
-button:active {
-    background: rgba(255,215,100,.25);
-}
-
-@media(max-height:650px) {
+/* 手机适配 */
+@media(max-width: 600px) {
     h1 {
-        padding-top: 15px;
+        padding-top: 22px;
+        font-size: 54px;
     }
 
-    .scene {
-        height: 65vh;
-        min-height: 340px;
+    .subtitle {
+        font-size: 12px;
+        letter-spacing: 3px;
     }
 
-    .tree {
-        transform: scale(.82);
-    }
-
-    .message {
-        bottom: 11%;
-    }
-}
-
-@media(max-width:360px) {
-    .tree {
-        transform: scale(.85);
-    }
-
-    h1 {
-        letter-spacing: 2px;
+    .tree-svg {
+        width: min(96vw, 390px);
     }
 
     .falling-wish {
-        font-size: 12px !important;
+        font-size: 25px;
     }
 }
 
-@media(prefers-reduced-motion: reduce) {
-    .falling-wish,
-    .snow {
-        animation-duration: 15s;
-    }
+@media(max-height: 650px) {
+    h1 { padding-top: 10px; }
+    .scene { height: 66vh; min-height: 320px; }
+    .tree-svg { width: min(75vw, 350px); }
 }
+
 </style>
 </head>
 
@@ -345,158 +200,266 @@ button:active {
 <div class="subtitle">愿所有美好如约而至 ✨</div>
 
 <div class="scene">
-    <div class="tree" id="tree">
-        <div class="star">★</div>
-        <div class="layer l1"></div>
-        <div class="layer l2"></div>
-        <div class="layer l3"></div>
-        <div class="layer l4"></div>
-        <div class="trunk"></div>
-        <div class="gift g1"></div>
-        <div class="gift g2"></div>
-        <div class="gift g3"></div>
-    </div>
-</div>
 
-<div class="message" id="message">
-    愿你平安喜乐，圣诞快乐 ❤️
-</div>
+<svg class="tree-svg" viewBox="0 0 420 570"
+     xmlns="http://www.w3.org/2000/svg">
 
-<button onclick="wish()">点击收获圣诞祝福</button>
+<defs>
+    <linearGradient id="leaf1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#39845c"/>
+        <stop offset="45%" stop-color="#176443"/>
+        <stop offset="100%" stop-color="#073b2d"/>
+    </linearGradient>
+
+    <linearGradient id="leaf2" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#317e52"/>
+        <stop offset="55%" stop-color="#105638"/>
+        <stop offset="100%" stop-color="#073a2b"/>
+    </linearGradient>
+
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff0b3"/>
+        <stop offset="50%" stop-color="#e8b957"/>
+        <stop offset="100%" stop-color="#a66b28"/>
+    </linearGradient>
+
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ff9b8e"/>
+        <stop offset="45%" stop-color="#c83c4a"/>
+        <stop offset="100%" stop-color="#751d32"/>
+    </linearGradient>
+
+    <linearGradient id="white" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="55%" stop-color="#e9e0c8"/>
+        <stop offset="100%" stop-color="#aaa18c"/>
+    </linearGradient>
+
+    <radialGradient id="lightGold">
+        <stop offset="0%" stop-color="#fffbdc"/>
+        <stop offset="100%" stop-color="#eabf61"/>
+    </radialGradient>
+
+    <filter id="softGlow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge>
+            <feMergeNode in="blur"/>
+            <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+    </filter>
+</defs>
+
+<!-- 树干 -->
+<rect x="188" y="430" width="44" height="75"
+      rx="5" fill="#75452b"/>
+<path d="M190 438 L230 438 M190 455 L230 455"
+      stroke="#a16b43" stroke-width="3" opacity=".5"/>
+
+<!-- 树体：多层枝叶 -->
+<path d="M210 32
+L173 113 L191 108 L140 184
+L165 177 L112 258 L143 249
+L77 346 L145 326 L106 391
+L180 370 L210 400 L240 370
+L314 391 L275 326 L343 346
+L277 249 L308 258 L255 177
+L280 184 L229 108 L247 113 Z"
+fill="url(#leaf1)" stroke="#4d9a6b" stroke-width="2"/>
+
+<path d="M210 95
+L157 189 L183 177 L119 276
+L158 259 L96 348 L171 318
+L142 383 L210 401 L278 383
+L249 318 L324 348 L262 259
+L301 276 L237 177 L263 189 Z"
+fill="url(#leaf2)" opacity=".94"/>
+
+<!-- 枝叶纹理 -->
+<g fill="none" stroke="#69a87b" stroke-width="2" opacity=".35">
+    <path d="M210 54 L185 121 L210 111"/>
+    <path d="M210 112 L158 204 L202 184"/>
+    <path d="M210 166 L130 287 L195 257"/>
+    <path d="M210 218 L104 350 L191 313"/>
+    <path d="M210 278 L151 373 L207 352"/>
+    <path d="M210 55 L235 121 L210 111"/>
+    <path d="M210 112 L262 204 L218 184"/>
+    <path d="M210 166 L290 287 L225 257"/>
+    <path d="M210 218 L316 350 L229 313"/>
+    <path d="M210 278 L269 373 L213 352"/>
+</g>
+
+<!-- 金色丝带 -->
+<g fill="none" stroke="url(#gold)" stroke-width="5"
+   stroke-linecap="round">
+    <path d="M175 147 Q235 165 180 210
+             Q120 260 198 285
+             Q280 310 190 355"/>
+    <path d="M245 147 Q185 165 240 210
+             Q300 260 222 285
+             Q140 310 230 355"
+          opacity=".7"/>
+</g>
+
+<!-- 丝带高光 -->
+<g fill="none" stroke="#fff0bd" stroke-width="1.4" opacity=".65">
+    <path d="M175 147 Q235 165 180 210"/>
+    <path d="M245 147 Q185 165 240 210"/>
+</g>
+
+<!-- 星星 -->
+<path class="top-star"
+      d="M210 4 L220 29 L247 30 L226 47
+         L234 73 L210 58 L186 73 L194 47
+         L173 30 L200 29 Z"
+      fill="url(#gold)" stroke="#fff0bd" stroke-width="2"
+      filter="url(#softGlow)"/>
+
+<circle cx="210" cy="39" r="5" fill="#fff8d8"/>
+
+<!-- 挂饰：金色 -->
+<g stroke="#f6d68b" stroke-width="1.5">
+    <circle cx="180" cy="157" r="10" fill="url(#gold)"/>
+    <circle cx="245" cy="196" r="11" fill="url(#gold)"/>
+    <circle cx="148" cy="275" r="12" fill="url(#gold)"/>
+    <circle cx="271" cy="302" r="11" fill="url(#gold)"/>
+    <circle cx="205" cy="348" r="12" fill="url(#gold)"/>
+</g>
+
+<!-- 挂饰：红色 -->
+<g stroke="#ffb4a5" stroke-width="1.5">
+    <circle cx="231" cy="129" r="10" fill="url(#red)"/>
+    <circle cx="197" cy="235" r="12" fill="url(#red)"/>
+    <circle cx="302" cy="260" r="10" fill="url(#red)"/>
+    <circle cx="115" cy="338" r="10" fill="url(#red)"/>
+    <circle cx="250" cy="373" r="9" fill="url(#red)"/>
+</g>
+
+<!-- 挂饰：珍珠白 -->
+<g stroke="#fff7df" stroke-width="1">
+    <circle cx="205" cy="100" r="7" fill="url(#white)"/>
+    <circle cx="160" cy="220" r="8" fill="url(#white)"/>
+    <circle cx="266" cy="237" r="8" fill="url(#white)"/>
+    <circle cx="178" cy="317" r="7" fill="url(#white)"/>
+    <circle cx="291" cy="345" r="7" fill="url(#white)"/>
+</g>
+
+<!-- 小彩灯 -->
+<g class="bulb" fill="#ffe8a1" filter="url(#softGlow)">
+    <circle cx="190" cy="130" r="3"/>
+    <circle cx="235" cy="158" r="3"/>
+    <circle cx="145" cy="244" r="3"/>
+    <circle cx="275" cy="270" r="3"/>
+    <circle cx="185" cy="290" r="3"/>
+    <circle cx="235" cy="330" r="3"/>
+    <circle cx="125" cy="320" r="3"/>
+    <circle cx="300" cy="365" r="3"/>
+</g>
+
+<g class="bulb" fill="#fff4c9">
+    <circle cx="218" cy="180" r="3"/>
+    <circle cx="165" cy="300" r="3"/>
+    <circle cx="260" cy="340" r="3"/>
+    <circle cx="205" cy="385" r="3"/>
+</g>
+
+<!-- 树下雪地 -->
+<ellipse cx="210" cy="505" rx="155" ry="17"
+         fill="#e8eee8" opacity=".85"/>
+<ellipse cx="210" cy="505" rx="110" ry="9"
+         fill="#ffffff" opacity=".65"/>
+
+<!-- 礼物盒 -->
+<g>
+    <rect x="75" y="449" width="66" height="53"
+          rx="4" fill="#a92e43"/>
+    <rect x="101" y="449" width="13" height="53"
+          fill="url(#gold)"/>
+    <rect x="68" y="443" width="80" height="12"
+          rx="3" fill="#d84b59"/>
+    <path d="M107 443 C80 418 72 442 107 448
+             C140 416 139 442 107 448"
+          fill="none" stroke="#f2ce80" stroke-width="5"/>
+
+    <rect x="273" y="459" width="68" height="43"
+          rx="4" fill="#276b52"/>
+    <rect x="300" y="459" width="12" height="43"
+          fill="#e8bd65"/>
+    <rect x="267" y="453" width="80" height="12"
+          rx="3" fill="#368666"/>
+    <path d="M306 453 C280 429 275 452 306 458
+             C337 428 337 452 306 458"
+          fill="none" stroke="#f3d38b" stroke-width="5"/>
+</g>
+
+</svg>
+
+</div>
 
 <script>
-const tree = document.getElementById("tree");
-
-/* 生成圣诞树彩灯 */
-const colors = [
-    "#ffdf55",
-    "#ff5270",
-    "#55eaff",
-    "#ffffff",
-    "#ff9d35"
-];
-
-for (let i = 0; i < 48; i++) {
-    const light = document.createElement("div");
-    light.className = "light";
-
-    const y = 55 + Math.random() * 300;
-    const maxWidth = Math.min(145, (y - 10) * 0.42);
-    const x = 150 + (Math.random() * 2 - 1) * maxWidth;
-
-    const color = colors[i % colors.length];
-
-    light.style.left = x + "px";
-    light.style.top = y + "px";
-    light.style.background = color;
-    light.style.color = color;
-    light.style.animationDelay = Math.random() * 2 + "s";
-    light.style.animationDuration =
-        (0.6 + Math.random() * 1.5) + "s";
-
-    tree.appendChild(light);
-}
-
-/* 生成飘雪 */
+/* 圣诞雪花 */
 for (let i = 0; i < 65; i++) {
     const snow = document.createElement("div");
-
     snow.className = "snow";
     snow.textContent = "❄";
 
     snow.style.left = Math.random() * 100 + "vw";
-    snow.style.fontSize =
-        (8 + Math.random() * 15) + "px";
-    snow.style.opacity =
-        0.3 + Math.random() * 0.7;
-    snow.style.animationDuration =
-        (5 + Math.random() * 10) + "s";
-    snow.style.animationDelay =
-        (-Math.random() * 12) + "s";
+    snow.style.fontSize = (8 + Math.random() * 15) + "px";
+    snow.style.opacity = 0.3 + Math.random() * 0.7;
+    snow.style.animationDuration = (6 + Math.random() * 10) + "s";
+    snow.style.animationDelay = (-Math.random() * 12) + "s";
 
     document.body.appendChild(snow);
 }
 
-/* 点击按钮显示的祝福 */
-const wishes = [
-    "愿你所念皆如愿，所行皆坦途 ❤️",
-    "新的一年，平安喜乐，万事胜意 ✨",
-    "愿所有温柔与美好都奔向你 🎁",
-    "愿你的每一天都闪闪发光 🌟",
-    "Merry Christmas！永远开心快乐 🎄",
-    "愿冬日的每一份温暖都属于你 ❤️"
-];
-
-function wish() {
-    const message = document.getElementById("message");
-
-    const index = Math.floor(
-        Math.random() * wishes.length
-    );
-
-    message.innerText = wishes[index];
-}
-
-/* 从屏幕顶部飘落的祝福语 */
+/* 飘落祝福语 */
 const fallingWishes = [
-    "圣诞快乐 🎄",
-    "愿你平安喜乐 ❤️",
-    "愿所有美好如约而至 ✨",
-    "愿你所念皆如愿 🎁",
-    "新的一年万事胜意 🌟",
-    "愿温暖常伴左右 ❤️",
-    "Merry Christmas!",
-    "愿每天都有好心情 ☀️",
-    "幸福快乐每一天 🎅",
-    "愿你的梦想都能实现 ⭐",
-    "愿好运一直陪伴着你 💖",
-    "冬日温暖，岁岁平安 ❄"
+    "Merry Christmas",
+    "圣诞快乐",
+    "愿你平安喜乐",
+    "愿所有美好如约而至",
+    "愿你所念皆如愿",
+    "愿新的一年万事胜意",
+    "愿温暖常伴左右",
+    "愿每天都有好心情",
+    "幸福快乐每一天",
+    "愿你的梦想都能实现",
+    "愿好运一直陪伴着你",
+    "冬日温暖，岁岁平安",
+    "愿你被这个世界温柔以待"
 ];
 
 const wishColors = [
     "#ffe6a0",
-    "#ff7185",
-    "#ffffff",
-    "#ffd700",
-    "#ffb6c1"
+    "#fff8e7",
+    "#e8b7a0",
+    "#f4d58d",
+    "#f5c6cb"
 ];
 
 function createFallingWish() {
     const item = document.createElement("div");
-
     item.className = "falling-wish";
 
     item.textContent =
-        fallingWishes[
-            Math.floor(Math.random() * fallingWishes.length)
-        ];
-
-    const color =
-        wishColors[
-            Math.floor(Math.random() * wishColors.length)
-        ];
+        fallingWishes[Math.floor(Math.random() * fallingWishes.length)];
 
     item.style.left = Math.random() * 75 + "vw";
-    item.style.color = color;
 
-    item.style.fontSize =
-        (13 + Math.random() * 9) + "px";
+    item.style.color =
+        wishColors[Math.floor(Math.random() * wishColors.length)];
 
-    item.style.animationDuration =
-        (7 + Math.random() * 6) + "s";
+    item.style.fontSize = (26 + Math.random() * 12) + "px";
+    item.style.animationDuration = (8 + Math.random() * 5) + "s";
 
     document.body.appendChild(item);
 
-    setTimeout(() => {
-        item.remove();
-    }, 14000);
+    setTimeout(() => item.remove(), 14000);
 }
 
-/* 每隔一段时间生成一条祝福 */
 createFallingWish();
-setInterval(createFallingWish, 900);
-
+setInterval(createFallingWish, 1200);
 </script>
+
 </body>
 </html>
 """
@@ -505,7 +468,6 @@ setInterval(createFallingWish, 900);
 class ChristmasHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
-
         if self.path == "/favicon.ico":
             self.send_response(204)
             self.end_headers()
@@ -528,7 +490,6 @@ class ChristmasHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
-
         self.wfile.write(body)
 
     def log_message(self, format, *args):
@@ -541,13 +502,8 @@ class ChristmasServer(ThreadingHTTPServer):
 
 
 def main():
-
     port = int(os.environ.get("PORT", "8000"))
-
-    server = ChristmasServer(
-        ("0.0.0.0", port),
-        ChristmasHandler
-    )
+    server = ChristmasServer(("0.0.0.0", port), ChristmasHandler)
 
     print("=" * 45)
     print("Christmas Tree Server Started!")
@@ -557,10 +513,8 @@ def main():
 
     try:
         server.serve_forever()
-
     except KeyboardInterrupt:
         print("Server stopping...")
-
     finally:
         server.server_close()
 
