@@ -11,7 +11,7 @@ HTML = r"""<!DOCTYPE html>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=LXGW+WenKai:wght@400;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=LXGW+WenKai:wght@400;700&display=swap" rel="stylesheet">
 
 <style>
 * {
@@ -71,7 +71,6 @@ body {
 
 .subtitle {
     margin-top: 5px;
-    font-family: 'LXGW WenKai', sans-serif;
     font-size: clamp(15px, 2.2vw, 21px);
     letter-spacing: 3px;
     color: #e7d8bd;
@@ -79,7 +78,7 @@ body {
 
 .tree-area {
     position: relative;
-    width: min( min(92vw, 560px), 65vh);
+    width: min(92vw, 560px);
     height: min(72vh, 650px);
     min-height: 390px;
     margin-top: 4px;
@@ -117,14 +116,11 @@ body {
 }
 
 @keyframes snowFall {
-    0% {
-        transform: translate3d(0, -10px, 0);
-    }
-    100% {
-        transform: translate3d(35px, 110vh, 0);
-    }
+    0% { transform: translate3d(0, -10px, 0); }
+    100% { transform: translate3d(35px, 110vh, 0); }
 }
 
+/* 祝福语 */
 .wish-layer {
     position: fixed;
     inset: 0;
@@ -136,7 +132,6 @@ body {
 .wish {
     position: absolute;
     top: -80px;
-    left: 50%;
     width: max-content;
     max-width: 88vw;
     white-space: nowrap;
@@ -185,7 +180,6 @@ body {
     position: absolute;
     bottom: 17px;
     z-index: 3;
-    font-family: 'LXGW WenKai', sans-serif;
     font-size: 13px;
     letter-spacing: 2px;
     color: rgba(239, 222, 192, .55);
@@ -301,7 +295,7 @@ body {
             <path d="M239 438 L246 506" stroke="#d49b64"
                   stroke-width="3" opacity=".4"/>
 
-            <!-- 树体完整连续轮廓 -->
+            <!-- 连续树体 -->
             <path d="
                 M250 76
                 C235 105 221 128 201 151
@@ -385,24 +379,19 @@ body {
 
             <!-- 圣诞球 -->
             <g>
-                <g>
-                    <circle cx="250" cy="174" r="10" fill="url(#gold)"/>
-                    <path d="M246 164 L254 164 L254 168 L246 168Z" fill="#e8c77c"/>
-                </g>
-                <g>
-                    <circle cx="193" cy="278" r="11" fill="url(#red)"/>
-                    <path d="M189 267 L197 267 L197 271 L189 271Z" fill="#e7c17a"/>
-                </g>
-                <g>
-                    <circle cx="306" cy="300" r="10" fill="url(#gold)"/>
-                    <path d="M302 290 L310 290 L310 294 L302 294Z" fill="#e7c17a"/>
-                </g>
-                <g>
-                    <circle cx="124" cy="370" r="10" fill="url(#gold)"/>
-                    <circle cx="377" cy="385" r="11" fill="url(#red)"/>
-                    <circle cx="246" cy="370" r="10" fill="url(#red)"/>
-                    <circle cx="329" cy="420" r="9" fill="url(#gold)"/>
-                </g>
+                <circle cx="250" cy="174" r="10" fill="url(#gold)"/>
+                <path d="M246 164 L254 164 L254 168 L246 168Z" fill="#e8c77c"/>
+
+                <circle cx="193" cy="278" r="11" fill="url(#red)"/>
+                <path d="M189 267 L197 267 L197 271 L189 271Z" fill="#e7c17a"/>
+
+                <circle cx="306" cy="300" r="10" fill="url(#gold)"/>
+                <path d="M302 290 L310 290 L310 294 L302 294Z" fill="#e7c17a"/>
+
+                <circle cx="124" cy="370" r="10" fill="url(#gold)"/>
+                <circle cx="377" cy="385" r="11" fill="url(#red)"/>
+                <circle cx="246" cy="370" r="10" fill="url(#red)"/>
+                <circle cx="329" cy="420" r="9" fill="url(#gold)"/>
             </g>
 
             <!-- 雪花装饰 -->
@@ -423,47 +412,32 @@ body {
             <path d="M65 512 Q250 492 435 512"
                   fill="none" stroke="#dce8df" stroke-width="2" opacity=".5"/>
 
-            <!-- 礼物盒左 -->
+            <!-- 礼物盒 -->
             <g transform="translate(92 458)">
-                <rect x="0" y="25" width="68" height="48" rx="4"
-                      fill="#a63e42"/>
+                <rect x="0" y="25" width="68" height="48" rx="4" fill="#a63e42"/>
                 <rect x="29" y="25" width="11" height="48" fill="#e9c47a"/>
-                <rect x="-3" y="18" width="74" height="12" rx="3"
-                      fill="#c85b53"/>
-                <path d="M34 19 C5 -5 9 -10 25 1 Q35 9 34 19
-                         C52 -8 69 -4 57 8 Q48 17 34 19Z"
-                      fill="#e9c47a"/>
-                <path d="M12 40 L24 40 M12 49 L24 49"
-                      stroke="#efb6a0" stroke-width="2" opacity=".6"/>
+                <rect x="-3" y="18" width="74" height="12" rx="3" fill="#c85b53"/>
+                <path d="M34 19 C5 -5 9 -10 25 1 Q35 9 34 19 C52 -8 69 -4 57 8 Q48 17 34 19Z" fill="#e9c47a"/>
+                <path d="M12 40 L24 40 M12 49 L24 49" stroke="#efb6a0" stroke-width="2" opacity=".6"/>
             </g>
 
-            <!-- 礼物盒右 -->
             <g transform="translate(340 464)">
-                <rect x="0" y="22" width="70" height="48" rx="4"
-                      fill="#315d55"/>
+                <rect x="0" y="22" width="70" height="48" rx="4" fill="#315d55"/>
                 <rect x="29" y="22" width="12" height="48" fill="#e9c47a"/>
-                <rect x="-3" y="15" width="76" height="12" rx="3"
-                      fill="#477b68"/>
-                <path d="M35 16 C6 -8 12 -13 26 -1 Q35 6 35 16
-                         C53 -11 69 -6 58 6 Q48 15 35 16Z"
-                      fill="#e9c47a"/>
+                <rect x="-3" y="15" width="76" height="12" rx="3" fill="#477b68"/>
+                <path d="M35 16 C6 -8 12 -13 26 -1 Q35 6 35 16 C53 -11 69 -6 58 6 Q48 15 35 16Z" fill="#e9c47a"/>
             </g>
 
-            <!-- 小礼物 -->
             <g transform="translate(180 482)">
-                <rect x="0" y="15" width="45" height="32" rx="3"
-                      fill="#d4a34e"/>
+                <rect x="0" y="15" width="45" height="32" rx="3" fill="#d4a34e"/>
                 <rect x="18" y="15" width="8" height="32" fill="#f6e6bc"/>
-                <rect x="-2" y="10" width="49" height="8" rx="2"
-                      fill="#e8bd6f"/>
+                <rect x="-2" y="10" width="49" height="8" rx="2" fill="#e8bd6f"/>
             </g>
 
             <g transform="translate(278 483)">
-                <rect x="0" y="15" width="45" height="32" rx="3"
-                      fill="#a64b50"/>
+                <rect x="0" y="15" width="45" height="32" rx="3" fill="#a64b50"/>
                 <rect x="18" y="15" width="8" height="32" fill="#e9c47a"/>
-                <rect x="-2" y="10" width="49" height="8" rx="2"
-                      fill="#c9685e"/>
+                <rect x="-2" y="10" width="49" height="8" rx="2" fill="#c9685e"/>
             </g>
         </svg>
     </div>
@@ -492,7 +466,7 @@ for (let i = 0; i < 65; i++) {
     scene.appendChild(snow);
 }
 
-/* 圣诞祝福语 */
+/* 丰富的圣诞祝福语 */
 const wishes = [
     { text: '圣诞快乐，愿你平安喜乐', type: 'chinese' },
     { text: '愿你的每一天都有小惊喜', type: 'chinese' },
@@ -504,6 +478,37 @@ const wishes = [
     { text: '把温柔和浪漫送给你', type: 'chinese' },
     { text: '愿你所遇皆美好', type: 'chinese' },
     { text: '愿每一个愿望都能实现', type: 'chinese' },
+    { text: '愿生活充满鲜花与惊喜', type: 'chinese' },
+    { text: '愿岁岁常欢愉，年年皆胜意', type: 'chinese' },
+    { text: '愿所有等待都有答案', type: 'chinese' },
+    { text: '愿你心中有梦，脚下有路', type: 'chinese' },
+    { text: '愿好运悄悄降临在你身边', type: 'chinese' },
+    { text: '愿每个平凡的日子都闪闪发光', type: 'chinese' },
+    { text: '愿你被世界温柔以待', type: 'chinese' },
+    { text: '愿未来的日子温柔又明亮', type: 'chinese' },
+    { text: '愿烦恼清零，快乐加倍', type: 'chinese' },
+    { text: '愿所有美好都奔向你', type: 'chinese' },
+    { text: '愿心有所期，忙而不茫', type: 'chinese' },
+    { text: '愿生活有甜，岁月有暖', type: 'chinese' },
+    { text: '愿你一路繁花，前程似锦', type: 'chinese' },
+    { text: '愿每一次相遇都充满温暖', type: 'chinese' },
+    { text: '愿幸福像雪花一样悄悄落下', type: 'chinese' },
+    { text: '愿你的世界永远有光', type: 'chinese' },
+    { text: '愿所念之人平安喜乐', type: 'chinese' },
+    { text: '愿每一份努力都有收获', type: 'chinese' },
+    { text: '愿冬天的浪漫如约而至', type: 'chinese' },
+    { text: '愿你永远拥有热爱与勇气', type: 'chinese' },
+    { text: '愿你每天都有好心情', type: 'chinese' },
+    { text: '愿每个清晨都充满希望', type: 'chinese' },
+    { text: '愿幸福与惊喜不期而遇', type: 'chinese' },
+    { text: '愿你的生活甜甜蜜蜜', type: 'chinese' },
+    { text: '愿温暖和快乐一直陪伴你', type: 'chinese' },
+    { text: '愿所有美梦都能成真', type: 'chinese' },
+    { text: '愿你的世界永远春暖花开', type: 'chinese' },
+    { text: '愿未来的每一步都坚定从容', type: 'chinese' },
+    { text: '愿平凡日子也有浪漫', type: 'chinese' },
+    { text: '愿你永远被爱与幸福包围', type: 'chinese' },
+
     { text: 'Merry Christmas', type: 'english' },
     { text: 'Love & Peace', type: 'english' },
     { text: 'Warmest Wishes', type: 'english' },
@@ -511,7 +516,19 @@ const wishes = [
     { text: 'Have a Wonderful Christmas', type: 'english' },
     { text: 'Let Your Dreams Come True', type: 'english' },
     { text: 'Joy to the World', type: 'english' },
-    { text: 'All Is Bright', type: 'english' }
+    { text: 'All Is Bright', type: 'english' },
+    { text: 'Season of Love', type: 'english' },
+    { text: 'Shine Like a Star', type: 'english' },
+    { text: 'Make a Wish', type: 'english' },
+    { text: 'Peace and Happiness', type: 'english' },
+    { text: 'A Little Christmas Magic', type: 'english' },
+    { text: 'Dreams Come True', type: 'english' },
+    { text: 'Full of Love', type: 'english' },
+    { text: 'Stay Happy and Bright', type: 'english' },
+    { text: 'Wonderful Winter', type: 'english' },
+    { text: 'Sending You Warm Hugs', type: 'english' },
+    { text: 'Sweet Christmas Dreams', type: 'english' },
+    { text: 'Magic Is Everywhere', type: 'english' }
 ];
 
 const colors = [
@@ -522,25 +539,27 @@ const colors = [
     '#E8C7F0',
     '#F4C58B',
     '#D8E9D1',
-    '#F3B7A9'
+    '#F3B7A9',
+    '#FFD6E0',
+    '#D9C7FF'
 ];
 
 const layer = document.getElementById('wishLayer');
 
 /*
-  使用多个固定分布的飘落轨道。
-  每条轨道在上一条祝福语离开前不会重复使用，
-  尽量避免祝福语上下重叠。
-*/
+ * 轨道数量增加。
+ * 每条轨道不再等待上一条完整落出屏幕，
+ * 而是在间隔一段时间后就可以继续生成新祝福。
+ */
 let laneLastUsed = [];
 let laneNext = 0;
 
 function getLaneCount() {
     const width = window.innerWidth;
 
-    if (width < 480) return 3;
-    if (width < 800) return 4;
-    return 5;
+    if (width < 480) return 5;
+    if (width < 800) return 6;
+    return 7;
 }
 
 function resetLanes() {
@@ -560,7 +579,7 @@ function createWish() {
 
     let chosenLane = -1;
 
-    // 从下一条轨道开始寻找空闲轨道
+    // 轮流寻找可以使用的轨道
     for (let i = 0; i < count; i++) {
         const lane = (laneNext + i) % count;
 
@@ -570,7 +589,6 @@ function createWish() {
         }
     }
 
-    // 所有轨道暂时繁忙时，稍后再尝试
     if (chosenLane === -1) return;
 
     const wishData = wishes[Math.floor(Math.random() * wishes.length)];
@@ -581,50 +599,59 @@ function createWish() {
 
     const color = colors[Math.floor(Math.random() * colors.length)];
 
+    // 不同祝福语有不同的大小和下落速度
     const duration = 15 + Math.random() * 4;
+
     const fontSize = wishData.type === 'chinese'
         ? 19 + Math.random() * 9
         : 28 + Math.random() * 13;
 
-    // 每条轨道有自己的水平位置
     const laneWidth = 100 / count;
     const leftPosition = laneWidth * (chosenLane + 0.5);
 
-    // 左右轻微摆动
-    const sway = (Math.random() * 36 - 18).toFixed(0) + 'px';
+    // 每条祝福语都有不同的左右摆动幅度
+    const sway = (Math.random() * 50 - 25).toFixed(0) + 'px';
+
+    // 起点高低错开，避免全部从同一水平线出现
+    const startY = -40 - Math.random() * 420;
 
     wish.style.color = color;
     wish.style.fontSize = fontSize + 'px';
     wish.style.left = leftPosition + '%';
-    wish.style.top = (-40 - Math.random() * 220) + 'px';
+    wish.style.top = startY + 'px';
     wish.style.setProperty('--sway', sway);
 
-    // 先插入页面，再启动动画，确保动画正常播放
     wish.style.animation = 'none';
     layer.appendChild(wish);
 
+    // 强制浏览器读取布局，保证动画重新启动
     void wish.offsetHeight;
 
     wish.style.animation = `wishFall ${duration}s linear forwards`;
 
-    // 同一轨道在这条祝福语落完后才允许再次使用
-    laneLastUsed[chosenLane] = now + duration * 1000 + 500;
+    /*
+     * 关键调整：
+     * 不再锁定整段15-19秒。
+     * 每条轨道约2.8秒后就可以再次使用，
+     * 让同一时间有更多祝福语同时飘落。
+     */
+    laneLastUsed[chosenLane] = now + 2800;
     laneNext = (chosenLane + 1) % count;
 
     setTimeout(() => {
         wish.remove();
-    }, duration * 1000 + 300);
+    }, duration * 1000 + 500);
 }
 
-/* 页面打开后先错开生成几条 */
+/* 页面打开后快速铺开第一批祝福语 */
 resetLanes();
 
-for (let i = 0; i < 5; i++) {
-    setTimeout(createWish, i * 1600);
+for (let i = 0; i < 12; i++) {
+    setTimeout(createWish, i * 350);
 }
 
-/* 持续循环飘落 */
-setInterval(createWish, 2400);
+/* 持续生成新祝福语 */
+setInterval(createWish, 800);
 
 /* 屏幕尺寸变化时重新计算轨道 */
 window.addEventListener('resize', resetLanes);
