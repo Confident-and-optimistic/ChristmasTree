@@ -77,13 +77,9 @@ body {
     overflow: visible;
 }
 
-.snow-ground {
-    fill: #e8e7d8;
-    opacity: 0.9;
-}
-
 .snow {
-    position: absolute;
+    position: fixed;
+    z-index: 1;
     top: -15px;
     border-radius: 50%;
     background: #fff;
@@ -101,11 +97,11 @@ body {
     }
 }
 
-/* 祝福语 */
+/* 祝福语下落 */
 .wish {
-    position: absolute;
+    position: fixed;
     z-index: 5;
-    top: -65px;
+    top: 0;
     white-space: nowrap;
     pointer-events: none;
     font-family: "Great Vibes", "Noto Serif SC", cursive, serif;
@@ -115,7 +111,6 @@ body {
     color: #f7e5bc;
     text-shadow: none;
     will-change: transform;
-    animation: wishFall linear forwards;
 }
 
 .wish.chinese {
@@ -126,7 +121,7 @@ body {
 
 @keyframes wishFall {
     from {
-        transform: translateY(-70px);
+        transform: translateY(-90px);
     }
     to {
         transform: translateY(calc(100vh + 100px));
@@ -196,24 +191,18 @@ body {
                     <stop offset="55%" stop-color="#e6bd68"/>
                     <stop offset="100%" stop-color="#9e692b"/>
                 </radialGradient>
-
-                <filter id="softShadow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur stdDeviation="4"/>
-                </filter>
             </defs>
 
-            <!-- 星星 -->
+            <!-- 顶部星星 -->
             <path d="M220 10 L230 34 L255 36 L236 53 L242 78 L220 65 L198 78 L204 53 L185 36 L210 34 Z"
                   fill="url(#gold)" stroke="#fff0be" stroke-width="1.5"/>
             <circle cx="216" cy="38" r="3" fill="#fff8dc"/>
 
             <!-- 树干 -->
-            <path d="M194 422 L246 422 L253 515 L187 515 Z"
-                  fill="#754a2b"/>
-            <path d="M205 430 L219 430 L216 510 L202 510 Z"
-                  fill="#a66d3e" opacity="0.55"/>
+            <path d="M194 422 L246 422 L253 515 L187 515 Z" fill="#754a2b"/>
+            <path d="M205 430 L219 430 L216 510 L202 510 Z" fill="#a66d3e" opacity="0.55"/>
 
-            <!-- 树体整体轮廓 -->
+            <!-- 连续树体轮廓 -->
             <path d="
                 M220 45
                 C205 85 190 112 175 143
@@ -259,7 +248,7 @@ body {
                      C293 392 255 354 220 305Z"
                   fill="url(#branchGreen)"/>
 
-            <!-- 树枝上的细节 -->
+            <!-- 枝叶纹理 -->
             <g fill="none" stroke="#75a77a" stroke-width="2" opacity="0.55">
                 <path d="M220 91 Q195 150 140 190"/>
                 <path d="M220 91 Q245 150 300 190"/>
@@ -348,13 +337,13 @@ body {
                 <rect x="213" y="480" width="13" height="40" fill="#f7e5b4"/>
                 <rect x="175" y="474" width="90" height="11" rx="3" fill="#e7bd70"/>
             </g>
-
         </svg>
     </div>
 </div>
 
 <script>
-/* ---------- 飘雪效果 ---------- */
+/* ================= 飘雪效果 ================= */
+
 const snowCount = 65;
 
 for (let i = 0; i < snowCount; i++) {
@@ -373,7 +362,8 @@ for (let i = 0; i < snowCount; i++) {
     document.body.appendChild(snow);
 }
 
-/* ---------- 祝福语错峰下落 ---------- */
+
+/* ================= 祝福语循环飘落 ================= */
 
 const wishes = [
     "Merry Christmas",
@@ -391,42 +381,41 @@ const wishes = [
     "愿你被这个世界温柔以待"
 ];
 
-const activeWishes = [];
 const laneLastSpawn = [];
 
 let previousWishIndex = -1;
 
-/*
- * 根据屏幕宽度计算下落通道。
- * 手机通常只有一个通道，电脑则自动增加通道。
- */
+
+/* 根据屏幕宽度计算通道数量 */
 function getLaneCount() {
     const width = window.innerWidth;
 
-    if (width < 600) return 1;
-    if (width < 900) return 2;
-    if (width < 1250) return 3;
+    if (width < 600) return 2;
+    if (width < 900) return 3;
+    if (width < 1250) return 4;
 
-    return 4;
+    return 5;
 }
 
-/* 获取一个尽量不重复的祝福语 */
+
+/* 避免连续出现相同祝福语 */
 function getRandomWish() {
     let index;
 
     do {
         index = Math.floor(Math.random() * wishes.length);
-    } while (index === previousWishIndex && wishes.length > 1);
+    } while (
+        index === previousWishIndex &&
+        wishes.length > 1
+    );
 
     previousWishIndex = index;
+
     return wishes[index];
 }
 
-/*
- * 每条通道独立计算出现时间。
- * 同一通道需要等待足够长的时间，
- * 保证前一条祝福已经下落一段距离。
- */
+
+/* 选择一个已经有足够间隔的通道 */
 function chooseLane() {
     const count = getLaneCount();
     const now = Date.now();
@@ -442,7 +431,7 @@ function chooseLane() {
     const available = [];
 
     for (let i = 0; i < count; i++) {
-        if (now - laneLastSpawn[i] >= 3000) {
+        if (now - laneLastSpawn[i] >= 5000) {
             available.push(i);
         }
     }
@@ -451,19 +440,19 @@ function chooseLane() {
         return -1;
     }
 
-    /*
-     * 优先选择等待时间最长的通道，
-     * 避免祝福语集中在同一个位置。
-     */
-    available.sort((a, b) => laneLastSpawn[a] - laneLastSpawn[b]);
+    available.sort(
+        (a, b) => laneLastSpawn[a] - laneLastSpawn[b]
+    );
 
     const lane = available[0];
+
     laneLastSpawn[lane] = now;
 
     return lane;
 }
 
-/* 创建祝福语 */
+
+/* 创建一条祝福语 */
 function createWish() {
     const lane = chooseLane();
 
@@ -486,10 +475,10 @@ function createWish() {
     const laneWidth = window.innerWidth / laneCount;
 
     /*
-     * 在通道中间显示文字。
-     * 根据文字实际宽度限制左右位置，
-     * 防止文字跑出屏幕。
+     * 先暂停动画，设置好文字位置和时间，
+     * 最后再启动动画，避免动画不执行。
      */
+    wish.style.animation = "none";
     wish.style.visibility = "hidden";
     wish.style.left = "0px";
 
@@ -497,63 +486,61 @@ function createWish() {
 
     const wishWidth = wish.getBoundingClientRect().width;
 
-    let center = laneWidth * (lane + 0.5);
+    const center = laneWidth * (lane + 0.5);
+
     let left = center - wishWidth / 2;
 
-    left = Math.max(8, Math.min(
-        left,
-        window.innerWidth - wishWidth - 8
-    ));
+    left = Math.max(
+        8,
+        Math.min(
+            left,
+            window.innerWidth - wishWidth - 8
+        )
+    );
 
     wish.style.left = left + "px";
     wish.style.visibility = "visible";
 
-    /*
-     * 下落时间略有不同，
-     * 但不会让同一通道的祝福语追得太近。
-     */
-    const duration = 11 + Math.random() * 3;
+    const duration = 12 + Math.random() * 3;
 
-    wish.style.animationDuration = duration + "s";
+    // 强制浏览器先应用初始样式
+    void wish.offsetHeight;
 
-    const item = {
-        element: wish,
-        lane: lane
-    };
-
-    activeWishes.push(item);
+    // 正式启动下落动画
+    wish.style.animation = `wishFall ${duration}s linear forwards`;
 
     wish.addEventListener("animationend", () => {
         wish.remove();
-
-        const index = activeWishes.indexOf(item);
-        if (index !== -1) {
-            activeWishes.splice(index, 1);
-        }
-    });
+    }, { once: true });
 }
 
+
 /*
- * 定时生成祝福语。
- * 每次间隔约 3.2 秒，
- * 同一通道还会额外检查冷却时间。
+ * 持续循环生成：
+ * 每隔一段时间尝试生成一条祝福语。
+ * 如果所有通道都在冷却中，则稍后再尝试。
  */
 function startWishes() {
     createWish();
 
     setInterval(() => {
         createWish();
-    }, 3200);
+    }, 1800);
 }
 
 startWishes();
 
-/* 页面尺寸变化时，后续祝福自动适配 */
+
+/* 屏幕尺寸变化时自动适配 */
 window.addEventListener("resize", () => {
     const count = getLaneCount();
 
     while (laneLastSpawn.length < count) {
         laneLastSpawn.push(0);
+    }
+
+    while (laneLastSpawn.length > count) {
+        laneLastSpawn.pop();
     }
 });
 </script>
@@ -570,8 +557,14 @@ class ChristmasHandler(BaseHTTPRequestHandler):
             content = HTML.encode("utf-8")
 
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(content)))
+            self.send_header(
+                "Content-Type",
+                "text/html; charset=utf-8"
+            )
+            self.send_header(
+                "Content-Length",
+                str(len(content))
+            )
             self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(content)
@@ -580,8 +573,14 @@ class ChristmasHandler(BaseHTTPRequestHandler):
             content = b"OK"
 
             self.send_response(200)
-            self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Content-Length", str(len(content)))
+            self.send_header(
+                "Content-Type",
+                "text/plain; charset=utf-8"
+            )
+            self.send_header(
+                "Content-Length",
+                str(len(content))
+            )
             self.end_headers()
             self.wfile.write(content)
 
