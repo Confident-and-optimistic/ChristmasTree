@@ -120,7 +120,7 @@ body {
     100% { transform: translate3d(35px, 110vh, 0); }
 }
 
-/* 祝福语 */
+/* 祝福语区域 */
 .wish-layer {
     position: fixed;
     inset: 0;
@@ -466,7 +466,7 @@ for (let i = 0; i < 65; i++) {
     scene.appendChild(snow);
 }
 
-/* 丰富的圣诞祝福语 */
+/* 圣诞祝福语 */
 const wishes = [
     { text: '圣诞快乐，愿你平安喜乐', type: 'chinese' },
     { text: '愿你的每一天都有小惊喜', type: 'chinese' },
@@ -546,20 +546,16 @@ const colors = [
 
 const layer = document.getElementById('wishLayer');
 
-/*
- * 轨道数量增加。
- * 每条轨道不再等待上一条完整落出屏幕，
- * 而是在间隔一段时间后就可以继续生成新祝福。
- */
 let laneLastUsed = [];
 let laneNext = 0;
 
+/* 适中数量的飘落轨道 */
 function getLaneCount() {
     const width = window.innerWidth;
 
-    if (width < 480) return 5;
-    if (width < 800) return 6;
-    return 7;
+    if (width < 480) return 4;
+    if (width < 800) return 5;
+    return 6;
 }
 
 function resetLanes() {
@@ -599,9 +595,10 @@ function createWish() {
 
     const color = colors[Math.floor(Math.random() * colors.length)];
 
-    // 不同祝福语有不同的大小和下落速度
+    // 下落速度有轻微差异
     const duration = 15 + Math.random() * 4;
 
+    // 中文和英文使用不同字号
     const fontSize = wishData.type === 'chinese'
         ? 19 + Math.random() * 9
         : 28 + Math.random() * 13;
@@ -609,10 +606,10 @@ function createWish() {
     const laneWidth = 100 / count;
     const leftPosition = laneWidth * (chosenLane + 0.5);
 
-    // 每条祝福语都有不同的左右摆动幅度
+    // 左右轻微摆动
     const sway = (Math.random() * 50 - 25).toFixed(0) + 'px';
 
-    // 起点高低错开，避免全部从同一水平线出现
+    // 起点高低错落
     const startY = -40 - Math.random() * 420;
 
     wish.style.color = color;
@@ -624,18 +621,13 @@ function createWish() {
     wish.style.animation = 'none';
     layer.appendChild(wish);
 
-    // 强制浏览器读取布局，保证动画重新启动
+    // 确保动画正常启动
     void wish.offsetHeight;
 
     wish.style.animation = `wishFall ${duration}s linear forwards`;
 
-    /*
-     * 关键调整：
-     * 不再锁定整段15-19秒。
-     * 每条轨道约2.8秒后就可以再次使用，
-     * 让同一时间有更多祝福语同时飘落。
-     */
-    laneLastUsed[chosenLane] = now + 2800;
+    // 同一轨道约4秒后可以再次生成
+    laneLastUsed[chosenLane] = now + 4000;
     laneNext = (chosenLane + 1) % count;
 
     setTimeout(() => {
@@ -643,15 +635,15 @@ function createWish() {
     }, duration * 1000 + 500);
 }
 
-/* 页面打开后快速铺开第一批祝福语 */
+/* 页面打开时分批生成7条 */
 resetLanes();
 
-for (let i = 0; i < 12; i++) {
-    setTimeout(createWish, i * 350);
+for (let i = 0; i < 7; i++) {
+    setTimeout(createWish, i * 500);
 }
 
-/* 持续生成新祝福语 */
-setInterval(createWish, 800);
+/* 每隔1.4秒持续生成一条 */
+setInterval(createWish, 1400);
 
 /* 屏幕尺寸变化时重新计算轨道 */
 window.addEventListener('resize', resetLanes);
