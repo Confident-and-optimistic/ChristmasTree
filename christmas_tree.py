@@ -1,5 +1,6 @@
 
 import os
+import random
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HTML = r"""<!DOCTYPE html>
@@ -11,7 +12,7 @@ HTML = r"""<!DOCTYPE html>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Serif+SC:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
 
 <style>
 * {
@@ -77,6 +78,7 @@ body {
     overflow: visible;
 }
 
+/* 飘雪 */
 .snow {
     position: fixed;
     z-index: 1;
@@ -97,34 +99,67 @@ body {
     }
 }
 
-/* 祝福语下落 */
+/* 祝福语基础样式 */
 .wish {
     position: fixed;
     z-index: 5;
     top: 0;
+    left: 0;
     white-space: nowrap;
     pointer-events: none;
-    font-family: "Great Vibes", "Noto Serif SC", cursive, serif;
-    font-size: clamp(24px, 3.8vw, 31px);
-    font-weight: 500;
     line-height: 1.5;
-    color: #f7e5bc;
-    text-shadow: none;
-    will-change: transform;
+    font-weight: 500;
+    will-change: transform, opacity;
+    user-select: none;
+    animation-name: wishFall;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
 }
 
+/* 英文花体 */
+.wish.english {
+    font-family: "Great Vibes", cursive;
+    font-size: clamp(29px, 4vw, 39px);
+    letter-spacing: 1px;
+}
+
+/* 中文宋体 */
 .wish.chinese {
     font-family: "Noto Serif SC", serif;
-    font-size: clamp(19px, 3vw, 25px);
+    font-size: clamp(19px, 3vw, 26px);
+    letter-spacing: 2px;
+}
+
+/* 更细腻的英文风格 */
+.wish.elegant {
+    font-family: "Playfair Display", serif;
+    font-style: italic;
+    font-size: clamp(23px, 3.5vw, 31px);
     letter-spacing: 1px;
 }
 
 @keyframes wishFall {
-    from {
-        transform: translateY(-90px);
+    0% {
+        transform: translate3d(0, 0, 0);
+        opacity: 0;
     }
-    to {
-        transform: translateY(calc(100vh + 100px));
+
+    8% {
+        opacity: 1;
+    }
+
+    45% {
+        transform: translate3d(var(--sway), 50vh, 0);
+        opacity: 1;
+    }
+
+    90% {
+        opacity: 0.95;
+    }
+
+    100% {
+        transform: translate3d(0, 110vh, 0);
+        opacity: 0;
     }
 }
 
@@ -142,18 +177,24 @@ body {
         height: 60vh;
     }
 
-    .wish {
-        font-size: 25px;
+    .wish.english {
+        font-size: 29px;
     }
 
     .wish.chinese {
-        font-size: 20px;
+        font-size: 19px;
+        letter-spacing: 1px;
+    }
+
+    .wish.elegant {
+        font-size: 23px;
     }
 }
 </style>
 </head>
 
 <body>
+
 <div class="scene">
 
     <div class="title">Merry Christmas</div>
@@ -202,7 +243,7 @@ body {
             <path d="M194 422 L246 422 L253 515 L187 515 Z" fill="#754a2b"/>
             <path d="M205 430 L219 430 L216 510 L202 510 Z" fill="#a66d3e" opacity="0.55"/>
 
-            <!-- 连续树体轮廓 -->
+            <!-- 树体整体轮廓 -->
             <path d="
                 M220 45
                 C205 85 190 112 175 143
@@ -363,7 +404,7 @@ for (let i = 0; i < snowCount; i++) {
 }
 
 
-/* ================= 祝福语循环飘落 ================= */
+/* ================= 祝福语设置 ================= */
 
 const wishes = [
     "Merry Christmas",
@@ -378,27 +419,39 @@ const wishes = [
     "愿你的梦想都能实现",
     "愿好运一直陪伴着你",
     "冬日温暖，岁岁平安",
-    "愿你被这个世界温柔以待"
+    "愿你被这个世界温柔以待",
+    "May your dreams come true",
+    "Season's Greetings",
+    "愿岁月温柔，所遇皆甜",
+    "愿你的冬天充满温暖",
+    "愿快乐与你常相伴"
 ];
 
-const laneLastSpawn = [];
+
+/* 丰富的文字颜色 */
+const wishColors = [
+    "#F6DFA6",  // 香槟金
+    "#FFF4DE",  // 珍珠白
+    "#E9A9B5",  // 玫瑰粉
+    "#A9DCEB",  // 冰晶蓝
+    "#E8C7F0",  // 淡紫
+    "#F4C58B",  // 暖金
+    "#D8E9D1",  // 薄荷白
+    "#F3B7A9"   // 柔和珊瑚粉
+];
+
+const wishFonts = [
+    "english",
+    "chinese",
+    "elegant"
+];
 
 let previousWishIndex = -1;
+let previousX = -1;
+let previousLane = -1;
 
 
-/* 根据屏幕宽度计算通道数量 */
-function getLaneCount() {
-    const width = window.innerWidth;
-
-    if (width < 600) return 2;
-    if (width < 900) return 3;
-    if (width < 1250) return 4;
-
-    return 5;
-}
-
-
-/* 避免连续出现相同祝福语 */
+/* 随机祝福语，避免连续重复 */
 function getRandomWish() {
     let index;
 
@@ -410,83 +463,93 @@ function getRandomWish() {
     );
 
     previousWishIndex = index;
-
     return wishes[index];
 }
 
 
-/* 选择一个已经有足够间隔的通道 */
-function chooseLane() {
-    const count = getLaneCount();
-    const now = Date.now();
-
-    while (laneLastSpawn.length < count) {
-        laneLastSpawn.push(0);
-    }
-
-    while (laneLastSpawn.length > count) {
-        laneLastSpawn.pop();
-    }
-
-    const available = [];
-
-    for (let i = 0; i < count; i++) {
-        if (now - laneLastSpawn[i] >= 5000) {
-            available.push(i);
-        }
-    }
-
-    if (available.length === 0) {
-        return -1;
-    }
-
-    available.sort(
-        (a, b) => laneLastSpawn[a] - laneLastSpawn[b]
-    );
-
-    const lane = available[0];
-
-    laneLastSpawn[lane] = now;
-
-    return lane;
+/* 根据屏幕宽度计算可用横向区域 */
+function getLaneCount() {
+    if (window.innerWidth < 600) return 2;
+    if (window.innerWidth < 900) return 3;
+    if (window.innerWidth < 1250) return 4;
+    return 5;
 }
 
 
-/* 创建一条祝福语 */
+/* 生成祝福语 */
 function createWish() {
-    const lane = chooseLane();
-
-    if (lane === -1) {
-        return;
-    }
+    const text = getRandomWish();
 
     const wish = document.createElement("div");
-    const text = getRandomWish();
 
     wish.className = "wish";
 
-    if (text !== "Merry Christmas") {
+    if (text === "Merry Christmas" ||
+        text === "May your dreams come true" ||
+        text === "Season's Greetings") {
+        wish.classList.add("english");
+    } else {
         wish.classList.add("chinese");
+    }
+
+    if (text === "Season's Greetings" ||
+        text === "May your dreams come true") {
+        wish.classList.remove("english");
+        wish.classList.add("elegant");
     }
 
     wish.textContent = text;
 
+    // 随机颜色
+    const color = wishColors[
+        Math.floor(Math.random() * wishColors.length)
+    ];
+
+    wish.style.color = color;
+
+    // 随机字体大小
+    const sizeVariation = 0.9 + Math.random() * 0.25;
+
+    wish.style.fontSize =
+        `calc(${wish.classList.contains("chinese") ? "23px" : "32px"} * ${sizeVariation})`;
+
+    // 随机透明度
+    wish.style.opacity = 0.9 + Math.random() * 0.1;
+
+    // 随机左右位置：优先轮换不同区域
     const laneCount = getLaneCount();
+
+    let lane = Math.floor(Math.random() * laneCount);
+
+    if (laneCount > 1 && lane === previousLane) {
+        lane = (lane + 1 + Math.floor(Math.random() * (laneCount - 1))) % laneCount;
+    }
+
+    previousLane = lane;
+
+    // 在通道内部再随机偏移
     const laneWidth = window.innerWidth / laneCount;
 
-    /*
-     * 先暂停动画，设置好文字位置和时间，
-     * 最后再启动动画，避免动画不执行。
-     */
-    wish.style.animation = "none";
+    const center = laneWidth * (lane + 0.5);
+
+    // 随机起始高度：形成高低错落
+    const startY = -40 - Math.random() * 420;
+
+    // 不同的左右摆动幅度
+    const sway = (Math.random() * 100 - 50).toFixed(0) + "px";
+
+    // 每条祝福语下落速度不同
+    const duration = 12 + Math.random() * 6;
+
+    // 先隐藏并测量
     wish.style.visibility = "hidden";
+    wish.style.top = startY + "px";
     wish.style.left = "0px";
+    wish.style.animation = "none";
 
     document.body.appendChild(wish);
 
     const wishWidth = wish.getBoundingClientRect().width;
-
-    const center = laneWidth * (lane + 0.5);
 
     let left = center - wishWidth / 2;
 
@@ -499,30 +562,32 @@ function createWish() {
     );
 
     wish.style.left = left + "px";
+    wish.style.setProperty("--sway", sway);
     wish.style.visibility = "visible";
 
-    const duration = 12 + Math.random() * 3;
-
-    // 强制浏览器先应用初始样式
+    // 强制浏览器应用初始样式，再启动动画
     void wish.offsetHeight;
 
-    // 正式启动下落动画
-    wish.style.animation = `wishFall ${duration}s linear forwards`;
+    wish.style.animation =
+        `wishFall ${duration}s linear forwards`;
 
+    // 动画结束后清理
     wish.addEventListener("animationend", () => {
         wish.remove();
     }, { once: true });
 }
 
 
-/*
- * 持续循环生成：
- * 每隔一段时间尝试生成一条祝福语。
- * 如果所有通道都在冷却中，则稍后再尝试。
- */
+/* 持续循环飘落 */
 function startWishes() {
-    createWish();
+    // 页面加载后先生成几条，营造自然的初始效果
+    for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+            createWish();
+        }, i * 700);
+    }
 
+    // 后续持续循环生成
     setInterval(() => {
         createWish();
     }, 1800);
@@ -531,17 +596,9 @@ function startWishes() {
 startWishes();
 
 
-/* 屏幕尺寸变化时自动适配 */
+/* 页面尺寸变化时自动适配 */
 window.addEventListener("resize", () => {
-    const count = getLaneCount();
-
-    while (laneLastSpawn.length < count) {
-        laneLastSpawn.push(0);
-    }
-
-    while (laneLastSpawn.length > count) {
-        laneLastSpawn.pop();
-    }
+    // 新生成的祝福语会自动使用新的屏幕宽度
 });
 </script>
 
